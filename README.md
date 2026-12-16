@@ -74,6 +74,29 @@ dotnet test ShuttleSync.Test
 
 CI builds both applications, starts a test replica set, runs backend and frontend tests, then builds Docker images.
 
+### Playwright E2E
+
+From the repository root, start Docker and run the suite with Node.js and the .NET 10 SDK installed. The runner serves a dedicated client build through Vite preview on port `4517`, starts the API on `4500`, and creates a disposable MongoDB replica set in Docker. It removes its API process and container after the run. The first run can pull `mongo:8`.
+
+```bash
+npm --prefix client ci
+npm --prefix client exec -- playwright install chromium
+npm --prefix client run test:e2e
+```
+
+On Linux, use `playwright install --with-deps chromium` in the second command if Chromium system libraries are missing. Run a single spec with `npm --prefix client run test:e2e -- booking.e2e.ts`. The HTML report is in `client/playwright-report/index.html`. Failing cases retain screenshots and traces in `client/test-results/`.
+
+| Spec | Flow coverage |
+| --- | --- |
+| `account.e2e.ts` | Mobile onboarding and tour, signup, login, session refresh, logout, profile, settings, password change, OTP verification over HTTP |
+| `booking.e2e.ts` | Guest booking guard, one-time and recurring bookings, slot conflicts, vouchers, SePay reconciliation, payment expiry, cancellation, history, notifications, reviews and owner replies |
+| `owner.e2e.ts` | Venue setup, court pricing and maintenance, schedule blocks, booking management, notifications, expenses and settings |
+| `admin.e2e.ts` | Role checks, dashboard, support reports, account moderation, booking queue, court suspension, owner application approval, owner and global vouchers |
+| `social.e2e.ts` | Friend requests, direct and group SignalR chat, archive, group membership, tournament bracket and scores |
+| `public.e2e.ts` | Court search and map selection, rules, exercises, news, demo leaderboard, AI Coach, event vouchers over HTTP |
+
+The suite uses the real local API, MongoDB and SignalR. It sends test transfers to the SePay webhook, uses fixtures for VietQR, map styles, OSRM directions and RSS, exercises AI Coach with an unavailable provider and a fixture reply, and seeds an OTP for verification. Live provider coverage requires access to those services. Court detail has no active navigation entry, password recovery only displays a client-side message, the delete-account button has no action, and the quick leaderboard uses demo data.
+
 ## Docker
 
 Configure root `.env`, then run:

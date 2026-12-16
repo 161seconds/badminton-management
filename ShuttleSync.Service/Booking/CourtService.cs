@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.GeoJsonObjectModel;
 using MongoDB.Driver.Linq;
 using ShuttleSync.Repository;
 using ShuttleSync.Repository.Entities;
@@ -87,7 +88,8 @@ public sealed class CourtService(MongoContext db, BookingService bookings, Owner
         List<Venue> rows;
         if (input.Lat.HasValue && (input.SortBy is null or "distance"))
         {
-            var near = Builders<Venue>.Filter.Near(v => v.Location, input.Lng!.Value, input.Lat.Value, (input.Radius ?? 10) * 1000);
+            var point = GeoJson.Point(GeoJson.Geographic(input.Lng!.Value, input.Lat.Value));
+            var near = Builders<Venue>.Filter.Near(v => v.Location, point, (input.Radius ?? 10) * 1000);
             rows = await db.Venues.Find(filter & near).Skip((page - 1) * limit).Limit(limit).ToListAsync(ct);
         }
         else
