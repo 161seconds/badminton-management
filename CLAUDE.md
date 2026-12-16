@@ -7,17 +7,16 @@ This document provides essential commands, architectural patterns, and developme
 ## 1. Quick Reference & Commands
 
 ### Monorepo Structure
-- `client/`: React 19 frontend with Vite, Tailwind CSS v4, Framer Motion, and Zustand.
+- `client/`: React 19 frontend with Next.js 16 App Router, Tailwind CSS v4, Framer Motion, and Zustand.
 - `ShuttleSync.API`, `ShuttleSync.Service`, `ShuttleSync.Repository`: .NET 10 API > Service > Repository with MongoDB.
 - `ShuttleSync.Test`: xUnit integration tests against a test replica set.
-- `shared/`: Frontend TypeScript types, enums, and constants.
 
 ### Development Commands
 ```bash
 # Frontend (Client)
 cd client
-npm run dev          # Start Vite dev server (default: http://localhost:5173)
-npm run build        # Typecheck and build production bundle (dist/)
+npm run dev          # Start Next.js dev server (default: http://localhost:3000)
+npm run build        # Typecheck and build Next.js production output (.next/)
 npx tsc --noEmit     # Verify TypeScript types without emitting files
 
 # Backend, from repository root
@@ -32,10 +31,10 @@ dotnet test ShuttleSync.Test
 ## 2. Architecture & Tech Stack
 
 ### Frontend (`/client`)
-- **Core**: React 19, TypeScript, Vite.
+- **Core**: Next.js 16 App Router, React 19, TypeScript.
 - **Styling**: Tailwind CSS v4 (configured in `src/app.css` via `@theme`), Vanilla CSS, Framer Motion.
 - **State Management**:
-  - `useAppStore` (`src/store/index.ts`): User authentication, active tab/page routing, sport filter preferences.
+  - `useAppStore` (`src/store/index.ts`): User authentication and sport filter preferences; page routing uses Next.js.
   - `useAlertStore` (`src/stores/useAlertStore.ts`): Custom toast alerts, modal confirmations, and error dialogs.
 - **Networking**: Axios client (`src/api/axiosClient.ts`) with automatic JWT refresh interceptor and base URL routing.
 - **Realtime**: SignalR at `/hubs/realtime` for court locking, chat, and notifications.
@@ -43,7 +42,7 @@ dotnet test ShuttleSync.Test
 ### Backend
 - **Core**: .NET 10 ASP.NET Core; thin controllers, DI, feature services.
 - **Database**: MongoDB.Driver, typed entities and MongoContext; existing data/IDs retained.
-- **Validation**: Typed requests plus explicit service validation at trust boundaries.
+- **Service modules**: `Request.cs`, `Response.cs`, `IService.cs`, `Service.cs`, and `Validator/`. Controllers and feature dependencies inject interfaces; services keep database and business-state checks.
 - **Authentication**: JWT cookies and refresh rotation; current Mongo status/role/tokenVersion checks.
 - **Testing**: `ShuttleSync.Test` with xUnit; MongoDB replica set required.
 - **Payment & Webhooks**:
@@ -90,7 +89,7 @@ dotnet test ShuttleSync.Test
 
 ## 5. Coding Standards & Conventions
 
-- **TypeScript**: Strict typing across all components and services. Avoid using `any` when explicit types exist in `shared/` or local interfaces.
+- **TypeScript**: Strict typing across all components and services. Keep frontend contracts with their API clients; avoid `any` when local interfaces exist.
 - **Error Handling**: Use `ShuttleSync.Service.Exceptions.ApiException` in services; middleware maps errors to HTTP.
 - **Responses**: Use `ApiControllerBase.Success` and `SuccessCreated`, preserving the REST envelope.
 - **Git Commits**: Follow Conventional Commits (`feat: ...`, `fix: ...`, `refactor: ...`, `test: ...`, `chore: ...`).

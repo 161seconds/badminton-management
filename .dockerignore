@@ -1,6 +1,7 @@
 .git
 **/node_modules
 **/dist
+**/.next
 **/.env
 **/.env.*
 !**/.env.example
@@ -11,4 +12,3 @@
 **/bin
 **/obj
 TestResults
-server
